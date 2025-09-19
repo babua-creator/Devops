@@ -1,0 +1,60 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                echo "📥 Cloning code from GitHub"
+                git branch: 'main', url: 'https://github.com/manager-dot/Devops.git'
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                echo "📦 Running npm install"
+                sh 'npm install'
+            }
+        }
+
+        stage('Run Unit Tests') {
+            steps {
+                echo "🧪 Running unit tests"
+                sh 'npm test'
+            }
+        }
+
+        stage('Build Artifact') {
+            steps {
+                echo "📦 Building artifact build.zip"
+                sh 'zip -r build.zip .'
+            }
+        }
+
+        stage('Archive Artifact') {
+            steps {
+                echo "📂 Archiving build.zip"
+                archiveArtifacts artifacts: 'build.zip', fingerprint: true
+            }
+        }
+
+        stage('Notify') {
+            steps {
+                echo "✅ Pipeline completed successfully!"
+                // In real setup, you could use:
+                // slackSend(channel: '#ci-cd', message: "Build successful")
+                // or mail to: 'team@example.com', subject: 'Build Status', body: 'Success'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "🎉 All stages succeeded!"
+        }
+        failure {
+            echo "❌ Pipeline failed — check logs"
+        }
+    }
+}
+
+
